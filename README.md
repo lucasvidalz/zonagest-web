@@ -2,14 +2,17 @@
 
 Cliente web do ZonaGest: **Next.js**, **React**, **TypeScript**, **Tailwind CSS** e **Serwist** (PWA / service worker em produção).
 
-## Branches e API
+## Variáveis de ambiente
 
-| Branch | API padrão | Arquivo |
-|--------|------------|---------|
-| **`dev`** | .NET local `http://localhost:8080` | `.env.development` / `.env.production` |
-| **`main`** | Produção (Railway) | `.env.production` |
+Arquivos com valores reais **não são versionados** (evita vazar localhost na `main` / produção).
 
-Não é obrigatório criar `.env.local` na branch `dev` — as URLs já vêm dos arquivos versionados acima.
+| Uso | Copiar | Valor típico |
+|-----|--------|----------------|
+| `npm run dev` (branch `dev`) | `.env.development.example` → `.env.development` | `http://localhost:8080` |
+| `npm run build` local | `.env.production.example` → `.env.production` | URL da API Railway |
+| Override pontual | `.env.local.example` → `.env.local` | opcional |
+
+**Deploy na `main`:** configure `NEXT_PUBLIC_API_URL` no painel do Railway (ou copie `.env.production.example` só no servidor de build). O repositório não carrega mais `.env.production` commitado.
 
 ## Requisitos
 
@@ -21,6 +24,7 @@ Não é obrigatório criar `.env.local` na branch `dev` — as URLs já vêm dos
 ```bash
 git checkout dev
 npm install
+cp .env.development.example .env.development
 
 # Terminal 1 — API (pasta ZonaGest-Api, branch dev)
 cd ../ZonaGest-Api/ZonaGest.Api
@@ -44,11 +48,10 @@ npm start
 ```bash
 git checkout main
 npm install
+cp .env.production.example .env.production   # ou use variáveis no Railway
 npm run build
 npm start
 ```
-
-A API usada é a de produção definida em `.env.production`.
 
 ## Contas de teste (seed da API local)
 

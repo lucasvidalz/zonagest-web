@@ -1,12 +1,16 @@
 import { apiFetch } from "./client";
+import type { PageParams, PagedResult } from "./pagination";
+import { buildPageQuery } from "./pagination";
 import type { TaskHistoryEntry } from "./types";
 
-export function fetchTaskHistory(token: string, userId?: string) {
-  const q = userId ? `?userId=${encodeURIComponent(userId)}` : "";
-  return apiFetch<TaskHistoryEntry[]>(`/api/task-history${q}`, {
-    token,
-    cache: "no-store",
-  });
+export function fetchTaskHistory(
+  token: string,
+  params: PageParams & { userId?: string } = {},
+) {
+  return apiFetch<PagedResult<TaskHistoryEntry>>(
+    `/api/task-history${buildPageQuery(params)}`,
+    { token, cache: "no-store" },
+  );
 }
 
 export function appendTaskHistory(token: string, taskId: string, descricao: string) {

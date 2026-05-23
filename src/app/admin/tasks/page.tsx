@@ -1,33 +1,48 @@
 import { PageHeader } from "@/components/page-header";
+import { Pagination } from "@/components/pagination";
 import { StatusBadge } from "@/components/status-badge";
 import { fetchEnvironments } from "@/lib/api/environments";
+import { DEFAULT_PAGE_SIZE, parsePage, SELECT_PAGE_SIZE } from "@/lib/api/pagination";
 import { fetchTasks } from "@/lib/api/tasks";
 import { fetchUsers } from "@/lib/api/users";
+import type { TaskStatus } from "@/lib/api/types";
 import { requireAdmin } from "@/lib/auth/server";
 import { formatMillis } from "@/lib/format";
 import Link from "next/link";
 
+const STATUS_FILTERS: TaskStatus[] = [
+  "PENDENTE",
+  "ATRIBUIDA",
+  "VISUALIZADA",
+  "EM_ANDAMENTO",
+  "PAUSADA",
+  "CONCLUIDA",
+  "ATRASADA",
+  "CANCELADA",
+];
+
 export default async function AdminTasksPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string; pageSize?: string }>;
 }) {
-  const { status: filterStatus } = await searchParams;
+  const sp = await searchParams;
+  const filterStatus = sp.status as TaskStatus | undefined;
+  const page = parsePage(sp.page);
+  const pageSize = sp.pageSize ? Number(sp.pageSize) : DEFAULT_PAGE_SIZE;
   const { token } = await requireAdmin();
-  const [tasks, envs, users] = await Promise.all([
-    fetchTasks(token),
-    fetchEnvironments(token),
-    fetchUsers(token).catch(() => []),
+
+  const [taskPage, envPage, userPage] = await Promise.all([
+    fetchTasks(token, { page, pageSize, status: filterStatus }),
+    fetchEnvironments(token, { page: 1, pageSize: SELECT_PAGE_SIZE }),
+    fetchUsers(token, { page: 1, pageSize: SELECT_PAGE_SIZE }).catch(() => ({
+      items: [],
+    })),
   ]);
 
-  const envMap = new Map(envs.map((e) => [e.id, e.nome]));
-  const userMap = new Map(users.map((u) => [u.id, u.name]));
-
-  const filtered = filterStatus
-    ? tasks.filter((t) => t.status === filterStatus)
-    : tasks;
-
-  const statuses = [...new Set(tasks.map((t) => t.status))];
+  const envMap = new Map(envPage.items.map((e) => [e.id, e.nome]));
+  const userMap = new Map(userPage.items.map((u) => [u.id, u.name]));
+  const extraQuery = filterStatus ? { status: filterStatus } : undefined;
 
   return (
     <>
@@ -49,7 +64,7 @@ export default async function AdminTasksPage({
         >
           Todas
         </Link>
-        {statuses.map((s) => (
+        {STATUS_FILTERS.map((s) => (
           <Link
             key={s}
             href={`/admin/tasks?status=${s}`}
@@ -60,7 +75,7 @@ export default async function AdminTasksPage({
         ))}
       </div>
       <ul className="space-y-2">
-        {filtered.map((t) => (
+        {taskPage.items.map((t) => (
           <li key={t.id}>
             <Link
               href={`/admin/tasks/${t.id}`}
@@ -72,9 +87,7 @@ export default async function AdminTasksPage({
                   <p className="text-sm text-slate-500">
                     {envMap.get(t.ambienteId) ?? "—"} · {userMap.get(t.responsavelUserId) ?? "—"}
                   </p>
-                  <p className="text-xs text-slate-400">
-                    Prazo: {formatMillis(t.prazoMillis)}
-                  </p>
+                  <p className="text-xs text-slate-400">Prazo: {formatMillis(t.prazoMillis)}</p>
                 </div>
                 <StatusBadge status={t.status} />
               </div>
@@ -82,7 +95,15 @@ export default async function AdminTasksPage({
           </li>
         ))}
       </ul>
-      {filtered.length === 0 ? <p className="text-slate-600">Nenhuma tarefa.</p> : null}
+      {taskPage.items.length === 0 ? <p className="text-slate-600">Nenhuma tarefa.</p> : null}
+      <Pagination
+        page={taskPage.page}
+        totalPages={taskPage.totalPages}
+        totalCount={taskPage.totalCount}
+        pageSize={taskPage.pageSize}
+        basePath="/admin/tasks"
+        extraQuery={extraQuery}
+      />
     </>
   );
 }

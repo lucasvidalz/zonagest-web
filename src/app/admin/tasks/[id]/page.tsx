@@ -1,7 +1,8 @@
 import { PageHeader } from "@/components/page-header";
 import { PriorityBadge, StatusBadge } from "@/components/status-badge";
 import { fetchEnvironments } from "@/lib/api/environments";
-import { fetchTasks } from "@/lib/api/tasks";
+import { SELECT_PAGE_SIZE } from "@/lib/api/pagination";
+import { fetchTaskById } from "@/lib/api/tasks";
 import { fetchTaskTemplates } from "@/lib/api/task-templates";
 import { fetchUsers } from "@/lib/api/users";
 import { requireAdmin } from "@/lib/auth/server";
@@ -15,14 +16,16 @@ export default async function TaskDetailPage({
 }) {
   const { id } = await params;
   const { token } = await requireAdmin();
-  const [tasks, envs, templates, users] = await Promise.all([
-    fetchTasks(token),
-    fetchEnvironments(token),
-    fetchTaskTemplates(token),
-    fetchUsers(token).catch(() => []),
+  const [task, envPage, tplPage, userPage] = await Promise.all([
+    fetchTaskById(token, id).catch(() => null),
+    fetchEnvironments(token, { page: 1, pageSize: SELECT_PAGE_SIZE }),
+    fetchTaskTemplates(token, { page: 1, pageSize: SELECT_PAGE_SIZE }),
+    fetchUsers(token, { page: 1, pageSize: SELECT_PAGE_SIZE }).catch(() => ({ items: [] })),
   ]);
-  const task = tasks.find((t) => t.id === id);
   if (!task) notFound();
+  const envs = envPage.items;
+  const templates = tplPage.items;
+  const users = userPage.items;
 
   return (
     <>

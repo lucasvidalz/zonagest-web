@@ -1,6 +1,7 @@
 import { DeleteEnvironmentButton } from "@/components/delete-environment-button";
 import { PageHeader } from "@/components/page-header";
 import { fetchEnvironments } from "@/lib/api/environments";
+import { SELECT_PAGE_SIZE } from "@/lib/api/pagination";
 import { requireAdmin } from "@/lib/auth/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,8 +13,8 @@ export default async function EnvironmentDetailPage({
 }) {
   const { id } = await params;
   const { token } = await requireAdmin();
-  const envs = await fetchEnvironments(token);
-  const env = envs.find((e) => e.id === id);
+  const envPage = await fetchEnvironments(token, { page: 1, pageSize: SELECT_PAGE_SIZE });
+  const env = envPage.items.find((e) => e.id === id);
   if (!env) notFound();
 
   return (

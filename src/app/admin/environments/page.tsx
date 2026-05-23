@@ -1,13 +1,20 @@
 import { PageHeader } from "@/components/page-header";
+import { Pagination } from "@/components/pagination";
 import { fetchEnvironments } from "@/lib/api/environments";
+import { DEFAULT_PAGE_SIZE, parsePage } from "@/lib/api/pagination";
 import { requireAdmin } from "@/lib/auth/server";
 import Link from "next/link";
 
-export default async function EnvironmentsPage() {
+export default async function EnvironmentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const page = parsePage((await searchParams).page);
   const { token } = await requireAdmin();
-  let envs: Awaited<ReturnType<typeof fetchEnvironments>> = [];
+  let envPage;
   try {
-    envs = await fetchEnvironments(token);
+    envPage = await fetchEnvironments(token, { page, pageSize: DEFAULT_PAGE_SIZE });
   } catch {
     return <p className="text-sm text-amber-800">Não foi possível carregar ambientes.</p>;
   }
@@ -26,7 +33,7 @@ export default async function EnvironmentsPage() {
         }
       />
       <ul className="space-y-2">
-        {envs.map((e) => (
+        {envPage.items.map((e) => (
           <li key={e.id}>
             <Link
               href={`/admin/environments/${e.id}`}
@@ -43,6 +50,14 @@ export default async function EnvironmentsPage() {
           </li>
         ))}
       </ul>
+      {envPage.items.length === 0 ? <p className="text-slate-600">Nenhum ambiente.</p> : null}
+      <Pagination
+        page={envPage.page}
+        totalPages={envPage.totalPages}
+        totalCount={envPage.totalCount}
+        pageSize={envPage.pageSize}
+        basePath="/admin/environments"
+      />
     </>
   );
 }

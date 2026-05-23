@@ -1,7 +1,7 @@
 import { TaskExecutePanel } from "@/components/forms/task-execute-panel";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
-import { fetchTasks } from "@/lib/api/tasks";
+import { fetchTaskById } from "@/lib/api/tasks";
 import { requireWorker } from "@/lib/auth/server";
 import { notFound } from "next/navigation";
 
@@ -11,9 +11,8 @@ export default async function TaskExecutePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { token, user } = await requireWorker();
-  const tasks = await fetchTasks(token);
-  const task = tasks.find((t) => t.id === id && t.responsavelUserId === user.id);
+  const { token } = await requireWorker();
+  const task = await fetchTaskById(token, id).catch(() => null);
   if (!task) notFound();
 
   return (

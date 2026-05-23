@@ -5,11 +5,9 @@ import { Input } from "@/components/ui/input";
 import { registerAdmin } from "@/lib/auth/api";
 import { ApiError } from "@/lib/api/client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [matricula, setMatricula] = useState("");
@@ -28,13 +26,15 @@ export default function RegisterPage() {
         matricula: matricula.trim(),
         password,
       });
-      await fetch("/api/auth/session", {
+      const sessionRes = await fetch("/api/auth/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accessToken: res.accessToken, user: res.user }),
       });
-      router.replace("/admin");
-      router.refresh();
+      if (!sessionRes.ok) {
+        throw new Error("Não foi possível gravar a sessão.");
+      }
+      window.location.assign("/admin");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Não foi possível cadastrar.");
     } finally {

@@ -39,8 +39,8 @@ export function LoginForm() {
         !from.startsWith("/api")
           ? from
           : defaultDest;
-      router.replace(dest);
-      router.refresh();
+      // Navegação completa garante que os cookies httpOnly recém-gravados entram no próximo request
+      window.location.assign(dest);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Não foi possível entrar.");
     } finally {

@@ -17,7 +17,7 @@ Arquivos com valores reais **não são versionados** (evita vazar localhost na `
 ### Railway (serviço `zonagest-web`)
 
 1. Repositório: `lucasvidalz/zonagest-web`, branch **`main`**, root vazio.
-2. **Variables:** `NEXT_PUBLIC_API_URL` = URL HTTPS da API; opcional `RAILPACK_NODE_VERSION` = `22`.
+2. **Variables:** `API_URL` = URL HTTPS da API (recomendado, runtime); ou `NEXT_PUBLIC_API_URL` (build + cliente). Ex.: `https://zonagest-api-production.up.railway.app` — **sem barra no final**.
 3. **Settings → Build:** pode deixar Railpack; o `railway.toml` define `npm ci && npm run build` e `npm run start`.
 4. **Settings → Networking:** **Generate Domain** (senão o serviço fica “Unexposed”).
 5. **Wait for CI:** só ative se o workflow `.github/workflows/ci.yml` estiver verde; senão desative para não travar deploy.

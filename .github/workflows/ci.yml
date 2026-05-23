@@ -18,4 +18,5 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
+          API_URL: https://zonagest-api-production.up.railway.app
           NEXT_PUBLIC_API_URL: https://zonagest-api-production.up.railway.app

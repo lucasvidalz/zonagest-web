@@ -7,7 +7,11 @@ const PUBLIC = ["/login", "/register"];
 
 /** Rotas de API que devem funcionar sem sessão (ex.: criar sessão após login). */
 function isPublicApi(pathname: string) {
-  return pathname === "/api/auth/session";
+  return (
+    pathname === "/api/auth/session" ||
+    pathname === "/api/auth/login" ||
+    pathname === "/api/auth/register-admin"
+  );
 }
 
 function readUser(req: NextRequest): User | null {

@@ -1,6 +1,5 @@
+import { getApiBaseUrl } from "./config";
 import type { ApiErrorBody } from "./types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 export class ApiError extends Error {
   constructor(
@@ -13,7 +12,7 @@ export class ApiError extends Error {
 }
 
 function resolveUrl(path: string): string {
-  const base = API_URL.replace(/\/$/, "");
+  const base = getApiBaseUrl();
   const p = path.startsWith("/") ? path : `/${path}`;
   return `${base}${p}`;
 }
@@ -50,6 +49,4 @@ export async function apiFetch<T>(
   return JSON.parse(text) as T;
 }
 
-export function getApiBaseUrl(): string {
-  return API_URL;
-}
+export { getApiBaseUrl };

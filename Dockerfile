@@ -7,7 +7,10 @@ RUN npm ci
 
 COPY . .
 
-ARG NEXT_PUBLIC_API_URL
+# Railway: defina API_URL ou NEXT_PUBLIC_API_URL nas Variables (disponível no build).
+ARG API_URL=https://zonagest-api-production.up.railway.app
+ARG NEXT_PUBLIC_API_URL=https://zonagest-api-production.up.railway.app
+ENV API_URL=${API_URL}
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ENV NODE_ENV=production
 
@@ -18,7 +21,9 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
-# Railway injeta PORT em runtime; Next.js lê PORT automaticamente.
+# Runtime: servidor Next lê API_URL a cada request (Railway Variables).
+ENV API_URL=https://zonagest-api-production.up.railway.app
+ENV NEXT_PUBLIC_API_URL=https://zonagest-api-production.up.railway.app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force

@@ -2,23 +2,55 @@
 
 Cliente web do ZonaGest: **Next.js**, **React**, **TypeScript**, **Tailwind CSS** e **Serwist** (PWA / service worker em produção).
 
+## Branches e API
+
+| Branch | API padrão | Arquivo |
+|--------|------------|---------|
+| **`dev`** | .NET local `http://localhost:8080` | `.env.development` / `.env.production` |
+| **`main`** | Produção (Railway) | `.env.production` |
+
+Não é obrigatório criar `.env.local` na branch `dev` — as URLs já vêm dos arquivos versionados acima.
+
 ## Requisitos
 
 - Node.js 20+
-- API ZonaGest (.NET) em execução
+- API ZonaGest (.NET) em execução (na `dev`, local na porta 8080)
 
-## Configuração
+## Desenvolvimento (branch `dev`)
 
 ```bash
-cp .env.local.example .env.local
-# Edite NEXT_PUBLIC_API_URL (ex.: http://localhost:8080)
+git checkout dev
 npm install
+
+# Terminal 1 — API (pasta ZonaGest-Api, branch dev)
+cd ../ZonaGest-Api/ZonaGest.Api
+dotnet run
+
+# Terminal 2 — frontend
 npm run dev
 ```
 
 Abra [http://localhost:3000](http://localhost:3000).
 
-## Contas de teste (seed da API)
+Build local com a mesma API:
+
+```bash
+npm run build
+npm start
+```
+
+## Produção (branch `main`)
+
+```bash
+git checkout main
+npm install
+npm run build
+npm start
+```
+
+A API usada é a de produção definida em `.env.production`.
+
+## Contas de teste (seed da API local)
 
 - Admin: `admin@zonagest.com` / `Admin@123`
 - Funcionário: `func@zonagest.com` / `Func@123`
@@ -49,10 +81,3 @@ Abra [http://localhost:3000](http://localhost:3000).
 - `src/lib/api` — cliente HTTP para a API .NET
 - `src/lib/actions` — Server Actions (mutações)
 - `src/lib/auth` — sessão via cookies httpOnly
-
-## Build
-
-```bash
-npm run build
-npm start
-```

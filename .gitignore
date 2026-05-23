@@ -30,11 +30,14 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files (locais não versionados)
 .env
 .env.local
 .env.*.local
 !.env.local.example
+# URLs por ambiente — versionadas nas branches dev / main
+!.env.development
+!.env.production
 
 # vercel
 .vercel

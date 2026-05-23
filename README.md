@@ -17,7 +17,11 @@ Arquivos com valores reais **não são versionados** (evita vazar localhost na `
 ### Railway (serviço `zonagest-web`)
 
 1. Repositório: `lucasvidalz/zonagest-web`, branch **`main`**, root vazio.
-2. **Variables:** `API_URL` = URL HTTPS da API (recomendado, runtime); ou `NEXT_PUBLIC_API_URL` (build + cliente). Ex.: `https://zonagest-api-production.up.railway.app` — **sem barra no final**.
+2. **Variables (serviço web):**
+   - `API_URL` = `https://zonagest-api-production.up.railway.app` (sem barra no final, **não** use `localhost`)
+   - `NEXT_PUBLIC_API_URL` = mesma URL
+   - Se `API_URL` existir mas estiver **vazia**, o Railway sobrescreve o Dockerfile e o login devolve **502** — apague a variável ou preencha corretamente.
+3. **Variables (serviço API):** `Jwt__Key` com **≥ 32 caracteres**, `Jwt__Issuer`, `Jwt__Audience` (ver `production.env.example` na API).
 3. **Settings → Build:** pode deixar Railpack; o `railway.toml` define `npm ci && npm run build` e `npm run start`.
 4. **Settings → Networking:** **Generate Domain** (senão o serviço fica “Unexposed”).
 5. **Wait for CI:** só ative se o workflow `.github/workflows/ci.yml` estiver verde; senão desative para não travar deploy.

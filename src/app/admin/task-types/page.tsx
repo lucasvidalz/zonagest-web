@@ -1,11 +1,18 @@
 import { PageHeader } from "@/components/page-header";
+import { Pagination } from "@/components/pagination";
 import { fetchTaskTemplates } from "@/lib/api/task-templates";
+import { DEFAULT_PAGE_SIZE, parsePage } from "@/lib/api/pagination";
 import { requireAdmin } from "@/lib/auth/server";
 import Link from "next/link";
 
-export default async function TaskTypesPage() {
+export default async function TaskTypesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const page = parsePage((await searchParams).page);
   const { token } = await requireAdmin();
-  const templates = await fetchTaskTemplates(token);
+  const templates = await fetchTaskTemplates(token, { page, pageSize: DEFAULT_PAGE_SIZE });
 
   return (
     <>
@@ -22,7 +29,7 @@ export default async function TaskTypesPage() {
         }
       />
       <ul className="space-y-2">
-        {templates.map((t) => (
+        {templates.items.map((t) => (
           <li key={t.id}>
             <Link
               href={`/admin/task-types/${t.id}/edit`}
@@ -36,6 +43,13 @@ export default async function TaskTypesPage() {
           </li>
         ))}
       </ul>
+      <Pagination
+        page={templates.page}
+        totalPages={templates.totalPages}
+        totalCount={templates.totalCount}
+        pageSize={templates.pageSize}
+        basePath="/admin/task-types"
+      />
     </>
   );
 }

@@ -1,8 +1,13 @@
 import { apiFetch } from "./client";
+import type { PageParams, PagedResult } from "./pagination";
+import { buildPageQuery } from "./pagination";
 import type { TaskTemplate } from "./types";
 
-export function fetchTaskTemplates(token: string) {
-  return apiFetch<TaskTemplate[]>("/api/task-templates", { token, cache: "no-store" });
+export function fetchTaskTemplates(token: string, params: PageParams = {}) {
+  return apiFetch<PagedResult<TaskTemplate>>(
+    `/api/task-templates${buildPageQuery(params)}`,
+    { token, cache: "no-store" },
+  );
 }
 
 export function upsertTaskTemplate(token: string, body: TaskTemplate) {

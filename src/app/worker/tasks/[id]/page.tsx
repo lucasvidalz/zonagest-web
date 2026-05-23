@@ -1,7 +1,8 @@
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { fetchEnvironments } from "@/lib/api/environments";
-import { fetchTasks } from "@/lib/api/tasks";
+import { SELECT_PAGE_SIZE } from "@/lib/api/pagination";
+import { fetchTaskById } from "@/lib/api/tasks";
 import { requireWorker } from "@/lib/auth/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,12 +13,14 @@ export default async function WorkerTaskDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { token, user } = await requireWorker();
-  const [tasks, envs] = await Promise.all([fetchTasks(token), fetchEnvironments(token)]);
-  const task = tasks.find((t) => t.id === id && t.responsavelUserId === user.id);
+  const { token } = await requireWorker();
+  const [task, envPage] = await Promise.all([
+    fetchTaskById(token, id).catch(() => null),
+    fetchEnvironments(token, { page: 1, pageSize: SELECT_PAGE_SIZE }),
+  ]);
   if (!task) notFound();
 
-  const envName = envs.find((e) => e.id === task.ambienteId)?.nome ?? "—";
+  const envName = envPage.items.find((e) => e.id === task.ambienteId)?.nome ?? "—";
   const canExecute = !["CONCLUIDA", "CANCELADA"].includes(task.status);
 
   return (

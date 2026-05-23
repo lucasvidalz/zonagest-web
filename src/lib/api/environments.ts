@@ -1,8 +1,13 @@
 import { apiFetch } from "./client";
+import type { PageParams, PagedResult } from "./pagination";
+import { buildPageQuery } from "./pagination";
 import type { WorkEnvironment } from "./types";
 
-export function fetchEnvironments(token: string) {
-  return apiFetch<WorkEnvironment[]>("/api/environments", { token, cache: "no-store" });
+export function fetchEnvironments(token: string, params: PageParams = {}) {
+  return apiFetch<PagedResult<WorkEnvironment>>(
+    `/api/environments${buildPageQuery(params)}`,
+    { token, cache: "no-store" },
+  );
 }
 
 export function upsertEnvironment(token: string, body: WorkEnvironment) {

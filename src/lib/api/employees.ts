@@ -1,8 +1,13 @@
 import { apiFetch } from "./client";
+import type { PageParams, PagedResult } from "./pagination";
+import { buildPageQuery } from "./pagination";
 import type { Employee, EmployeeUpsertRequest } from "./types";
 
-export function fetchEmployees(token: string) {
-  return apiFetch<Employee[]>("/api/employees", { token, cache: "no-store" });
+export function fetchEmployees(token: string, params: PageParams = {}) {
+  return apiFetch<PagedResult<Employee>>(
+    `/api/employees${buildPageQuery(params)}`,
+    { token, cache: "no-store" },
+  );
 }
 
 export function upsertEmployee(token: string, body: EmployeeUpsertRequest) {

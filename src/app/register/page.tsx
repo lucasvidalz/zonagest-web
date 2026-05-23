@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthPageShell } from "@/components/auth-page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { registerAdmin } from "@/lib/auth/api";
@@ -43,38 +44,43 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center bg-gradient-to-b from-slate-900 via-slate-800 to-teal-900 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <div className="mb-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-teal-600">
-            ZonaGest
-          </p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">Novo administrador</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Cada administrador tem um espaço isolado (equipe, ambientes e tarefas).
-          </p>
-        </div>
-        <form className="space-y-4" onSubmit={onSubmit}>
-          <Input label="Nome completo" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-          <Input label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Input label="Matrícula" required value={matricula} onChange={(e) => setMatricula(e.target.value)} />
-          <Input label="Senha (mín. 6)" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
-          {error ? (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <Button type="submit" fullWidth disabled={loading}>
-            {loading ? "Criando…" : "Criar conta"}
-          </Button>
-        </form>
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Já tem conta?{" "}
-          <Link href="/login" className="font-semibold text-teal-700 hover:underline">
-            Entrar
-          </Link>
+    <AuthPageShell>
+      <div className="mb-6 text-center sm:mb-8">
+        <p className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+          ZonaGest
+        </p>
+        <h1 className="mt-2 text-2xl font-bold text-slate-900">Novo administrador</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Cada administrador tem um espaço isolado (equipe, ambientes e tarefas).
         </p>
       </div>
-    </div>
+      <form className="space-y-4" onSubmit={onSubmit}>
+        <Input label="Nome completo" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+        <Input label="E-mail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Input label="Matrícula" required value={matricula} onChange={(e) => setMatricula(e.target.value)} />
+        <Input
+          label="Senha (mín. 6)"
+          type="password"
+          required
+          minLength={6}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {error ? (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" fullWidth disabled={loading}>
+          {loading ? "Criando…" : "Criar conta"}
+        </Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-slate-600">
+        Já tem conta?{" "}
+        <Link href="/login" className="font-semibold text-teal-700 hover:underline">
+          Entrar
+        </Link>
+      </p>
+    </AuthPageShell>
   );
 }

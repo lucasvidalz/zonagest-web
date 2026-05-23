@@ -14,6 +14,17 @@ Arquivos com valores reais **não são versionados** (evita vazar localhost na `
 
 **Deploy na `main`:** configure `NEXT_PUBLIC_API_URL` no painel do Railway (ou copie `.env.production.example` só no servidor de build). O repositório não carrega mais `.env.production` commitado.
 
+### Railway (serviço `zonagest-web`)
+
+1. Repositório: `lucasvidalz/zonagest-web`, branch **`main`**, root vazio.
+2. **Variables:** `NEXT_PUBLIC_API_URL` = URL HTTPS da API; opcional `RAILPACK_NODE_VERSION` = `22`.
+3. **Settings → Build:** pode deixar Railpack; o `railway.toml` define `npm ci && npm run build` e `npm run start`.
+4. **Settings → Networking:** **Generate Domain** (senão o serviço fica “Unexposed”).
+5. **Wait for CI:** só ative se o workflow `.github/workflows/ci.yml` estiver verde; senão desative para não travar deploy.
+6. Next.js 16 exige **Node ≥ 20.9** — o projeto usa `.nvmrc` (`22`) e `engines` no `package.json`.
+
+Se o deploy falhar, abra o deployment → **View logs** e procure erro de versão do Node ou de `npm run build`.
+
 ## Requisitos
 
 - Node.js 20+

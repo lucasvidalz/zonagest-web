@@ -23,14 +23,20 @@ export function LoginForm() {
     setLoading(true);
     try {
       const res = await login({ email: email.trim(), password });
-      await fetch("/api/auth/session", {
+      const sessionRes = await fetch("/api/auth/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accessToken: res.accessToken, user: res.user }),
       });
+      if (!sessionRes.ok) {
+        throw new Error("Não foi possível gravar a sessão.");
+      }
       const defaultDest = res.user.profile === "ADMIN" ? "/admin" : "/worker";
       const dest =
-        from && from.startsWith("/") && !from.startsWith("/login")
+        from &&
+        from.startsWith("/") &&
+        !from.startsWith("/login") &&
+        !from.startsWith("/api")
           ? from
           : defaultDest;
       router.replace(dest);

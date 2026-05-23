@@ -5,6 +5,11 @@ import type { NextRequest } from "next/server";
 
 const PUBLIC = ["/login", "/register"];
 
+/** Rotas de API que devem funcionar sem sessão (ex.: criar sessão após login). */
+function isPublicApi(pathname: string) {
+  return pathname === "/api/auth/session";
+}
+
 function readUser(req: NextRequest): User | null {
   const raw = req.cookies.get(USER_COOKIE)?.value;
   if (!raw) return null;
@@ -19,6 +24,10 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(AUTH_COOKIE)?.value;
   const user = readUser(request);
+
+  if (isPublicApi(pathname)) {
+    return NextResponse.next();
+  }
 
   if (PUBLIC.some((p) => pathname.startsWith(p))) {
     if (token && user) {

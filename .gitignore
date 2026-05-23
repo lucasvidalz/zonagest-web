@@ -30,14 +30,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (locais não versionados)
+# Variáveis de ambiente — nunca commitar valores reais (dev ≠ produção)
 .env
 .env.local
+.env.development
+.env.production
 .env.*.local
-!.env.local.example
-# URLs por ambiente — versionadas nas branches dev / main
-!.env.development
-!.env.production
+!.env*.example
 
 # vercel
 .vercel
@@ -51,6 +50,3 @@ public/sw.js
 public/sw.js.map
 public/swe-worker-*.js
 public/swe-worker-*.js.map
-
-# local env
-.env.local

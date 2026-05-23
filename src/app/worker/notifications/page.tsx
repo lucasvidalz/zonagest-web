@@ -1,18 +1,16 @@
-import { AppShell } from "@/components/app-shell";
+import { NotificationList } from "@/components/notification-list";
+import { fetchNotifications } from "@/lib/api/notifications";
 import { requireWorker } from "@/lib/auth/server";
 
 export default async function WorkerNotificationsPage() {
-  const { user } = await requireWorker();
+  const { token, user } = await requireWorker();
+  const all = await fetchNotifications(token);
+  const items = all.filter((n) => n.usuarioId === user.id);
+
   return (
-    <AppShell
-      user={user}
-      title="Avisos"
-      nav={[
-        { href: "/worker", label: "Tarefas" },
-        { href: "/worker/notifications", label: "Avisos" },
-      ]}
-    >
-      <p className="text-slate-600">Notificações — em construção.</p>
-    </AppShell>
+    <>
+      <h2 className="mb-6 text-xl font-semibold text-slate-900">Avisos</h2>
+      <NotificationList items={items} mode="worker" />
+    </>
   );
 }

@@ -23,12 +23,32 @@ Abra [http://localhost:3000](http://localhost:3000).
 - Admin: `admin@zonagest.com` / `Admin@123`
 - Funcionário: `func@zonagest.com` / `Func@123`
 
+## Funcionalidades
+
+### Administrador
+
+- Painel com métricas
+- Equipe (CRUD funcionários)
+- Ambientes de trabalho (CRUD)
+- Tarefas (listagem, filtros, atribuição, detalhe)
+- Tipos de tarefa / modelos (CRUD)
+- Monitoramento, relatórios, ocorrências (leitura)
+- Notificações e perfil
+
+### Funcionário
+
+- Minhas tarefas (filtro por responsável)
+- Execução (visualizar → iniciar → pausar/retomar → concluir)
+- Histórico de atividades
+- Registrar ocorrências
+- Notificações e perfil
+
 ## Estrutura
 
-- `src/app` — rotas (login, admin, worker)
+- `src/app` — rotas (App Router)
 - `src/lib/api` — cliente HTTP para a API .NET
+- `src/lib/actions` — Server Actions (mutações)
 - `src/lib/auth` — sessão via cookies httpOnly
-- `public/manifest.json` — PWA instalável
 
 ## Build
 
@@ -36,7 +56,3 @@ Abra [http://localhost:3000](http://localhost:3000).
 npm run build
 npm start
 ```
-
-## Repositório
-
-Projeto Git independente do app Android e da API.

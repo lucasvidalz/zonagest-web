@@ -1,36 +1,20 @@
-import { AppShell } from "@/components/app-shell";
+import { fetchDashboard } from "@/lib/api/dashboard";
 import { requireAdmin } from "@/lib/auth/server";
-import { apiFetch } from "@/lib/api/client";
-
-interface Dashboard {
-  pendentes: number;
-  emAndamento: number;
-  concluidasHoje: number;
-  atrasadas: number;
-  ambientesCriticos: number;
-  funcionariosAtivos: number;
-}
 
 export default async function AdminHomePage() {
-  const { token, user } = await requireAdmin();
+  const { token } = await requireAdmin();
 
-  let dashboard: Dashboard | null = null;
+  let dashboard = null;
   let dashError: string | null = null;
   try {
-    dashboard = await apiFetch<Dashboard>("/api/dashboard", { token, cache: "no-store" });
+    dashboard = await fetchDashboard(token);
   } catch {
     dashError = "Não foi possível carregar o painel. Verifique se a API está no ar.";
   }
 
-  const nav = [
-    { href: "/admin", label: "Início" },
-    { href: "/admin/tasks", label: "Tarefas" },
-    { href: "/admin/team", label: "Equipe" },
-    { href: "/admin/environments", label: "Ambientes" },
-  ];
-
   return (
-    <AppShell user={user} title="Painel do administrador" nav={nav}>
+    <>
+      <h2 className="mb-6 text-xl font-semibold text-slate-900">Painel</h2>
       {dashError ? (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {dashError}
@@ -45,11 +29,7 @@ export default async function AdminHomePage() {
           <StatCard label="Funcionários ativos" value={dashboard.funcionariosAtivos} />
         </div>
       ) : null}
-      <p className="mt-8 text-sm text-slate-500">
-        Próximos passos: telas de equipe, ambientes, modelos de tarefa e relatórios (paridade com o app
-        Android).
-      </p>
-    </AppShell>
+    </>
   );
 }
 

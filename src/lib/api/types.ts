@@ -31,6 +31,7 @@ export interface User {
   profile: UserProfile;
   matricula: string;
   status: EntityStatus;
+  mustChangePassword?: boolean;
 }
 
 export interface LoginResponse {

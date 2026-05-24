@@ -4,14 +4,20 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const PUBLIC = ["/login", "/register"];
+const CHANGE_PASSWORD_PATH = "/change-password";
 
-/** Rotas de API que devem funcionar sem sessão (ex.: criar sessão após login). */
+/** Rotas de API que devem funcionar sem sessão ou durante troca de senha. */
 function isPublicApi(pathname: string) {
   return (
     pathname === "/api/auth/session" ||
     pathname === "/api/auth/login" ||
-    pathname === "/api/auth/register-admin"
+    pathname === "/api/auth/register-admin" ||
+    pathname === "/api/auth/change-password"
   );
+}
+
+function isChangePasswordRoute(pathname: string) {
+  return pathname === CHANGE_PASSWORD_PATH || pathname.startsWith(`${CHANGE_PASSWORD_PATH}/`);
 }
 
 function readUser(req: NextRequest): User | null {
@@ -33,8 +39,18 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (token && user?.mustChangePassword) {
+    if (!isChangePasswordRoute(pathname)) {
+      return NextResponse.redirect(new URL(CHANGE_PASSWORD_PATH, request.url));
+    }
+    return NextResponse.next();
+  }
+
   if (PUBLIC.some((p) => pathname.startsWith(p))) {
     if (token && user) {
+      if (user.mustChangePassword) {
+        return NextResponse.redirect(new URL(CHANGE_PASSWORD_PATH, request.url));
+      }
       const dest = user.profile === "ADMIN" ? "/admin" : "/worker";
       return NextResponse.redirect(new URL(dest, request.url));
     }

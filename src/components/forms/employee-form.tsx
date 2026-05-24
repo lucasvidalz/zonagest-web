@@ -25,6 +25,14 @@ export function EmployeeForm({ employee, user, isNew }: Props) {
     setError(null);
     setLoading(true);
     const fd = new FormData(e.currentTarget);
+    if (isNew) {
+      const pwd = String(fd.get("password") || "");
+      if (pwd.length < 6) {
+        setError("Informe uma senha inicial com pelo menos 6 caracteres.");
+        setLoading(false);
+        return;
+      }
+    }
     try {
       await saveEmployeeAction({
         employeeId: employee?.id ?? null,
@@ -36,7 +44,7 @@ export function EmployeeForm({ employee, user, isNew }: Props) {
         turno: String(fd.get("turno")),
         telefone: String(fd.get("telefone")),
         profile: (fd.get("profile") as UserProfile) || "FUNCIONARIO",
-        initialPassword: isNew ? String(fd.get("password") || "Func@123") : null,
+        initialPassword: isNew ? String(fd.get("password") || "") : null,
         ambientesVinculadosIds: employee?.ambientesVinculadosIds ?? [],
       });
       router.push("/admin/team");
@@ -57,7 +65,20 @@ export function EmployeeForm({ employee, user, isNew }: Props) {
       <Input label="Turno" name="turno" required defaultValue={employee?.turno} />
       <Input label="Telefone" name="telefone" defaultValue={employee?.telefone} />
       {isNew ? (
-        <Input label="Senha inicial" name="password" type="password" placeholder="Func@123" />
+        <>
+          <Input
+            label="Senha inicial"
+            name="password"
+            type="password"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            placeholder="Mínimo 6 caracteres"
+          />
+          <p className="-mt-2 text-xs text-slate-500">
+            O funcionário usará esta senha no primeiro acesso e será obrigado a defini-la uma nova.
+          </p>
+        </>
       ) : (
         <Select label="Perfil" name="profile" defaultValue={user?.profile ?? "FUNCIONARIO"}>
           <option value="FUNCIONARIO">Funcionário</option>

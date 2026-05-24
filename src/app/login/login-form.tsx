@@ -31,6 +31,10 @@ export function LoginForm() {
       if (!sessionRes.ok) {
         throw new Error("Não foi possível gravar a sessão.");
       }
+      if (res.user.mustChangePassword) {
+        window.location.assign("/change-password");
+        return;
+      }
       const defaultDest = res.user.profile === "ADMIN" ? "/admin" : "/worker";
       const dest =
         from &&
